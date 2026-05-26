@@ -268,113 +268,7 @@ const OfflineStatus = () => {
     );
 };
 
-const ProjectionScreen = ({ user, userData, schedule }) => {
-    const [refDate, setRefDate] = React.useState('');
-    const [targetDate, setTargetDate] = React.useState('');
-    const [result, setResult] = React.useState(null);
 
-    const calculate = () => {
-        if (!refDate || !targetDate) return;
-
-        const ref = new Date(refDate + 'T00:00:00');
-        const target = new Date(targetDate + 'T00:00:00');
-        ref.setHours(0, 0, 0, 0);
-        target.setHours(0, 0, 0, 0);
-
-        if (target < ref) {
-            alert("A data futura deve ser posterior à data de referência.");
-            return;
-        }
-
-        const diffTime = Math.abs(target - ref);
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-        const remainder = diffDays % 5;
-        let status = '';
-        let subStatus = '';
-        let color = '';
-        let icon = '';
-
-        if (remainder === 1) {
-            status = 'TRABALHO';
-            subStatus = '1º Dia de Trabalho';
-            color = 'bg-blue-100 text-blue-800 border-blue-300';
-            icon = 'fa-briefcase';
-        } else if (remainder === 2) {
-            status = 'TRABALHO';
-            subStatus = '2º Dia de Trabalho';
-            color = 'bg-blue-200 text-blue-900 border-blue-400';
-            icon = 'fa-briefcase';
-        } else if (remainder === 3) {
-            status = 'TRABALHO';
-            subStatus = '3º Dia de Trabalho (Último)';
-            color = 'bg-indigo-200 text-indigo-900 border-indigo-400';
-            icon = 'fa-briefcase';
-        } else if (remainder === 4) {
-            status = 'FOLGA';
-            subStatus = '1º Dia de Folga';
-            color = 'bg-green-100 text-green-800 border-green-300';
-            icon = 'fa-umbrella-beach';
-        } else {
-            status = 'FOLGA';
-            subStatus = '2º Dia de Folga (Último)';
-            color = 'bg-green-200 text-green-900 border-green-400';
-            icon = 'fa-glass-cheers';
-        }
-
-        setResult({ status, subStatus, color, icon, days: diffDays, date: target.toLocaleDateString('pt-BR') });
-    };
-
-    return (
-        <div className="p-4 space-y-6 max-w-md mx-auto">
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-indigo-50">
-                <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                    <i className="fas fa-calculator text-indigo-600"></i> Projeção 3x2
-                </h2>
-
-                <div className="space-y-4">
-                    <div>
-                        <label className="block text-sm font-semibold text-gray-600 mb-1">Último dia da sua folga</label>
-                        <input
-                            type="date"
-                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
-                            value={refDate}
-                            onChange={e => setRefDate(e.target.value)}
-                        />
-                        <p className="text-xs text-gray-400 mt-1">Dia zero do ciclo (o 2º dia da folga)</p>
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-semibold text-gray-600 mb-1">Data Futura</label>
-                        <input
-                            type="date"
-                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
-                            value={targetDate}
-                            onChange={e => setTargetDate(e.target.value)}
-                        />
-                    </div>
-
-                    <Button onClick={calculate} className="w-full">
-                        Calcular
-                    </Button>
-                </div>
-            </div>
-
-            {result && (
-                <div className={`p-6 rounded-xl border-l-4 shadow-sm text-center animate-bounce-in ${result.color}`}>
-                    <p className="text-sm font-medium opacity-75 mb-1">{result.date}</p>
-                    <div className="text-4xl mb-2"><i className={`fas ${result.icon}`}></i></div>
-                    <h3 className="text-3xl font-bold tracking-wider">{result.status}</h3>
-                    <p className="text-lg font-semibold mt-1 opacity-90">{result.subStatus}</p>
-                </div>
-            )}
-
-            <div className="text-center text-xs text-gray-400 mt-10">
-                <p>Ciclo Padrão: 3 Dias Trabalho / 2 Dias Folga</p>
-            </div>
-        </div>
-    );
-};
 
 // Sub-componente: Célula da Tabela
 const ScheduleCell = ({ shift, onClick, isToday, isSelected, isChanged, isPendingSwap, isCurrentMonth }) => {
@@ -1475,10 +1369,6 @@ const App = () => {
                     </div>
                 )}
 
-                {activeTab === 'projection' && (
-                    <ProjectionScreen user={user} userData={userData} schedule={schedule} />
-                )}
-
                 {activeTab === 'admin' && (userData?.isAdmin || userData?.permissions?.isUnitAdmin) && (
                     <div className="space-y-6">
                         
@@ -1895,13 +1785,6 @@ const App = () => {
                 >
                     <i className="fas fa-chart-pie text-xl mb-0.5"></i>
                     Estatísticas
-                </button>
-                <button
-                    onClick={() => setActiveTab('projection')}
-                    className={`flex flex-col items-center gap-1 text-xs font-medium transition-colors ${activeTab === 'projection' ? 'text-indigo-600' : 'text-gray-400 hover:text-gray-600'}`}
-                >
-                    <i className="fas fa-calculator text-xl mb-0.5"></i>
-                    Projeção
                 </button>
                 {(userData?.isAdmin || userData?.permissions?.isUnitAdmin) && (
                     <button
